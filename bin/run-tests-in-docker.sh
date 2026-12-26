@@ -29,7 +29,7 @@ docker run \
     --entrypoint /opt/test-runner/bin/run-tests.sh \
     exercism/java-test-runner || exit 1
 
-# Run the tests of bin/run-program.sh the same way
+# Run the tests of bin/build-program.sh and bin/run-program.sh the same way
 docker run \
     --rm \
     --network none \
