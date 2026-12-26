@@ -60,6 +60,18 @@ All files created during the test run itself are discarded.
 When you've made modifications to the code that will result in a new "golden" state, 
 you'll need to generate and commit a new `tests/<test-name>/expected_results.json` file.
 
+## Run a program
+
+`./bin/build-program.sh <program-dir>` compiles `Main.java` in that folder, with the other source files the program uses from the folder, and writes the classes to `classes` inside it.
+Its output, error output and exit code are the compiler's.
+
+`./bin/run-program.sh <program-dir>` runs the compiled program once, and doesn't compile.
+The caller sets `INTEROP_CALLS` and `INTEROP_REPLIES` to the paths of two named pipes before it starts the script.
+The program inherits them, and its library uses them to send each call to the caller and read the reply.
+The program's output, error output and exit code are its own.
+
+`./bin/run-tests-in-docker.sh` also runs `bin/run-program-tests.sh`, which builds and runs the programs in `program-tests/` with a stand-in for the caller.
+
 [test-runner-docs]: https://exercism.org/docs/building/tooling/test-runners
 [test-runner-interface-docs]: https://exercism.org/docs/building/tooling/test-runners/interface
 [golden]: https://ro-che.info/articles/2017-12-04-golden-tests

@@ -5,11 +5,13 @@
 .idea
 gradle
 tests
+program-tests
 .dockerignore
 .gitattributes
 .gitignore
 bin/run-in-docker.sh
 bin/run-tests.sh
+bin/run-program-tests.sh
 bin/run-tests-in-docker.sh
 gradlew
 gradlew.bat
