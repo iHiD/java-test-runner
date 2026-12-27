@@ -21,6 +21,7 @@ WORKDIR /opt/test-runner
 COPY bin/run.sh bin/run.sh
 COPY bin/build-program.sh bin/build-program.sh
 COPY bin/run-program.sh bin/run-program.sh
+COPY bin/program_errors.awk bin/program_errors.awk
 COPY --from=build /app/build/libs/java-test-runner.jar .
 COPY bin/create-aot-cache.sh bin/create-aot-cache.sh
 COPY aot-training aot-training
