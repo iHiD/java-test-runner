@@ -8,6 +8,7 @@
 
 # Output:
 # Writes the compiled classes to the classes folder inside the program's folder.
+# The classes from Main.java are rewritten to report each line they run (see docs/programs/executed_lines.md).
 # The output, error output and exit code are the compiler's.
 
 # Example:
@@ -21,10 +22,12 @@ then
 fi
 
 if [ -n "${INTEROP_CALLS:-}" ]; then
-    printf '@launched\ttests.results_per_test\ttests.task_ids\tprograms.stdout\n' > "${INTEROP_CALLS}"
+    printf '@launched\ttests.results_per_test\ttests.task_ids\tprograms.stdout\tprograms.executed_lines\n' > "${INTEROP_CALLS}"
 fi
 
 cd "$1" || exit 1
 
 # javac finds the other source files the program uses in the folder by itself.
-exec javac -d classes Main.java
+# -g keeps the names of local variables, which the line trace reports.
+javac -g -d classes Main.java || exit $?
+exec java -Xshare:auto -XX:TieredStopAtLevel=1 -cp /opt/test-runner/line-trace.jar linetrace.Rewriter Main.java classes
