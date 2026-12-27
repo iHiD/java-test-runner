@@ -8,6 +8,11 @@ RUN printf 'allprojects { tasks.register("resolveDependencies") { doLast { confi
 COPY --chown=gradle:gradle . /app
 RUN gradle -i --stacktrace clean build
 
+FROM gradle:9.5.0-jdk25@sha256:03305b464e024b29cfaad1c4a41fed61d06d15453176d2180f65bd4358b789a6 AS line-trace
+
+COPY line-trace /line-trace
+RUN sh /line-trace/build.sh /line-trace.jar
+
 FROM ghcr.io/graalvm/native-image-community:25.0.2@sha256:0d936f32bb8acb5bc60c41b33e05f064d7a6aaf36b726538296c54949bd4a3c0 AS native-javac
 
 COPY --from=build /app/build/libs/java-test-runner.jar /tmp/java-test-runner.jar
@@ -21,6 +26,7 @@ WORKDIR /opt/test-runner
 COPY bin/run.sh bin/run.sh
 COPY bin/build-program.sh bin/build-program.sh
 COPY bin/run-program.sh bin/run-program.sh
+COPY --from=line-trace /line-trace.jar line-trace.jar
 COPY --from=build /app/build/libs/java-test-runner.jar .
 COPY bin/create-aot-cache.sh bin/create-aot-cache.sh
 COPY aot-training aot-training
