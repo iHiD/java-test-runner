@@ -1,0 +1,13 @@
+@launched	tests.results_per_test	tests.task_ids	programs.stdout	programs.executed_lines	programs.structured_errors
+@line_started	13
+program_started	0
+move	13
+@line_started	14
+@line_started	9
+@variable_changed	9	steps	[1, 2]
+@line_started	5
+@variable_changed	5	steps	[1, 2]
+@error_raised	runtime	5	java.lang.ArrayIndexOutOfBoundsException	Index 3 out of bounds for length 2	file	Main.java	raw	Exception in thread "main" java.lang.ArrayIndexOutOfBoundsException: Index 3 out of bounds for length 2\n\tat Main.first(Main.java:5)\n\tat Main.count(Main.java:9)\n\tat Main.main(Main.java:14)
+@error_frame_added	5	Main.java	first
+@error_frame_added	9	Main.java	count
+@error_frame_added	14	Main.java	main

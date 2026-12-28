@@ -22,12 +22,24 @@ then
 fi
 
 if [ -n "${INTEROP_CALLS:-}" ]; then
-    printf '@launched\ttests.results_per_test\ttests.task_ids\tprograms.stdout\tprograms.executed_lines\n' > "${INTEROP_CALLS}"
+    printf '@launched\ttests.results_per_test\ttests.task_ids\tprograms.stdout\tprograms.executed_lines\tprograms.structured_errors\n' > "${INTEROP_CALLS}"
 fi
+
+runner_dir=$(cd "$(dirname "$0")/.." && pwd)
 
 cd "$1" || exit 1
 
 # javac finds the other source files the program uses in the folder by itself.
+compiler_output=$(mktemp)
 # -g keeps the names of local variables, which the line trace reports.
-javac -g -d classes Main.java || exit $?
+javac -g -d classes Main.java 2> "${compiler_output}"
+exit_code=$?
+cat "${compiler_output}" >&2
+
+if [ "${exit_code}" -ne 0 ] && [ -n "${INTEROP_CALLS:-}" ]; then
+    # The compiler can name a file by its full path, which the caller doesn't need.
+    sed "s|$(pwd -P)/||g" "${compiler_output}" | awk -v mode=compile -f "${runner_dir}/bin/program_errors.awk" > "${INTEROP_CALLS}"
+fi
+rm "${compiler_output}"
+[ "${exit_code}" -eq 0 ] || exit "${exit_code}"
 exec java -Xshare:auto -XX:TieredStopAtLevel=1 -cp /opt/test-runner/line-trace.jar linetrace.Rewriter Main.java classes
