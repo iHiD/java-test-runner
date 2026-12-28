@@ -33,6 +33,9 @@ COPY bin/create-aot-cache.sh bin/create-aot-cache.sh
 COPY aot-training aot-training
 RUN sh bin/create-aot-cache.sh
 
+COPY stdout-per-line /tmp/stdout-per-line
+RUN sh /tmp/stdout-per-line/build.sh /opt/test-runner/stdout-per-line.jar && rm -r /tmp/stdout-per-line
+
 # The native javac is added after the AOT cache is created. That way the training run
 # compiles inside the JVM, and the cache holds javac's classes for runs that fall back to it.
 COPY --from=native-javac /native-javac native-javac
